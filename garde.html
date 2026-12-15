@@ -836,7 +836,10 @@ body>header,.entete,header.tete{-webkit-backdrop-filter:blur(14px) saturate(1.1)
   main img,main video,main iframe{max-width:100%}
 }
 /* Prose justifiée ou centrée, jamais au fer à gauche (Cyril, 24/11 et 09/12/2026 : « je te l'ai déjà dit ») : voir ev-justifier. */
-.ev-just{text-align:justify!important;-webkit-hyphens:auto;hyphens:auto;text-justify:inter-word}
+.ev-just{text-align:justify!important;-webkit-hyphens:auto;hyphens:auto;text-justify:inter-word;text-wrap:pretty}
+/* Texte d'affiche (grand corps, ou moins de 45 caractères par ligne) : JAMAIS justifié, il se creuse de trous énormes
+   (Cyril, 15/12/2026, Haute-Porte : « c'est très moche »). Centré et équilibré, sans coupure de mot. */
+.ev-centre{text-align:center!important;text-wrap:balance;-webkit-hyphens:manual;hyphens:manual;margin-left:auto;margin-right:auto}
 @media (max-width:860px){ body{padding-bottom:160px!important}
   /* Rien ne déborde en largeur (Cyril, 30/11/2026, Rachawadee sur iPhone : la barre glissait sur les côtés et sortait
      de l'écran au défilement). overflow-x:clip, pas hidden : la page ne devient pas un conteneur de défilement. */
@@ -893,10 +896,21 @@ body>header,.entete,header.tete{-webkit-backdrop-filter:blur(14px) saturate(1.1)
     if(!document.documentElement.lang)document.documentElement.lang='fr';
     [].slice.call(document.querySelectorAll('main p,main li,main dd,main blockquote,section p,article p')).forEach(function(el){
       if(el.closest('nav,form,button,.achat,header,[class*="prix"],[class*="tarif"] li'))return;
-      var t=(el.textContent||'').replace(/\s+/g,' ').trim();if(t.length<90)return;
-      var c=getComputedStyle(el),a=c.textAlign;if(a!=='left'&&a!=='start'&&a!=='-webkit-left')return;
-      if(el.getBoundingClientRect().width<240)return;
+      var t=(el.textContent||'').replace(/\s+/g,' ').trim();
+      var c=getComputedStyle(el),a=c.textAlign,w=el.getBoundingClientRect().width,fs=parseFloat(c.fontSize)||16;
+      // Texte d'affiche (26 px et plus, sur plusieurs lignes), justifié par nous OU par la maquette, ou au fer à gauche :
+      // centré et équilibré (Cyril, 15/12/2026, Haute-Porte : 3 mots par ligne justifiés = trous énormes).
+      var gauche=(a==='left'||a==='start'||a==='-webkit-left'||a==='justify');
+      if(fs>=26){var lh=parseFloat(c.lineHeight)||fs*1.2;
+        if(gauche&&t.length>=30&&el.getBoundingClientRect().height>lh*1.5)el.classList.add('ev-centre');return;}
+      if(t.length<90)return;
+      if(a!=='left'&&a!=='start'&&a!=='-webkit-left')return;
+      if(w<240)return;
       el.classList.add('ev-just');});
+    // Titres justifiés par la maquette : même traitement.
+    [].slice.call(document.querySelectorAll('h1,h2,h3,blockquote')).forEach(function(el){
+      if(el.closest('nav,form,button,.achat'))return;
+      if(getComputedStyle(el).textAlign==='justify')el.classList.add('ev-centre');});
   }
   if(document.readyState==='complete')poser();else window.addEventListener('load',poser);
 })();
