@@ -838,6 +838,9 @@ body>header,.entete,header.tete{-webkit-backdrop-filter:blur(14px) saturate(1.1)
 }
 /* Prose justifiée ou centrée, jamais au fer à gauche (Cyril, 24/11 et 09/12/2026 : « je te l'ai déjà dit ») : voir ev-justifier. */
 .ev-just{text-align:justify!important;-webkit-hyphens:auto;hyphens:auto;text-justify:inter-word;text-wrap:pretty}
+/* Petit titre seul sur sa ligne dans un bloc justifié (repères, cartes) : jamais justifié, il se creuse (Sandra, 17/12/2026).
+   Un mot en gras au fil du texte n'est pas touché : text-align n'agit que sur un bloc. */
+.ev-just>b,.ev-just>strong{text-align:start;-webkit-hyphens:manual;hyphens:manual}
 /* Texte d'affiche (grand corps, ou moins de 45 caractères par ligne) : JAMAIS justifié, il se creuse de trous énormes
    (Cyril, 15/12/2026, Haute-Porte : « c'est très moche »). Centré et équilibré, sans coupure de mot. */
 .ev-centre{text-align:center!important;text-wrap:balance;-webkit-hyphens:manual;hyphens:manual;margin-left:auto;margin-right:auto}
